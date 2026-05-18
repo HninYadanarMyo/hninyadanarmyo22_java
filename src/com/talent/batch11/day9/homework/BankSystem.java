@@ -5,188 +5,180 @@ import java.util.List;
 import java.util.Scanner;
 
 public class BankSystem {
+
     static Scanner sc = new Scanner(System.in);
     static List<Account> accounts = new ArrayList<>();
-
     static int accountIdCounter = 1;
     static int transactionIdCounter = 1;
 
-    public static Account register() {
-        System.out.println("\n===== Create Account =====");
-
-        System.out.print("Enter name: ");
-        String name = sc.nextLine();
-
-        System.out.print("Enter email: ");
-        String email = sc.nextLine();
-
-        if (findByEmail(email) != null) {
-            System.out.println("Email already exists.");
-            return register();
+    public static Account findByEmail(String email) {
+        for (Account a : accounts) {
+            if (a.getEmail().equals(email)) return a;
         }
-        System.out.print("Enter password: ");
-        String password = sc.nextLine();
-
-        System.out.print("Enter address: ");
-        String address = sc.nextLine();
-
-        System.out.print("Enter phone number: ");
-        String phone = sc.nextLine();
-
-        if (findByPhone(phone) != null) {
-            System.out.println("Phone number already exists.");
-            return register();
-        }
-        System.out.print("Enter initial balance: ");
-        double balance = sc.nextDouble();
-        sc.nextLine();
-
-        Account account = new Account(
-                accountIdCounter++,
-                name,
-                email,
-                password,
-                address,
-                phone,
-                balance
-        );
-
-        accounts.add(account);
-
-        System.out.println("Account created successfully!");
-        return account;
-    }
-
-    public static Account login() {
-        System.out.println("\n===== Login =====");
-
-        System.out.print("Enter email: ");
-        String email = sc.nextLine();
-
-        System.out.print("Enter password: ");
-        String password = sc.nextLine();
-
-        Account account = findByEmail(email);
-
-        if (account != null && account.getPassword().equals(password)) {
-            System.out.println("Login successful!");
-            return account;
-        }
-
-        System.out.println("Invalid email or password.");
         return null;
     }
 
+    public static Account findByPhone(String phone) {
+        for (Account a : accounts) {
+            if (a.getPhoneNumber().equals(phone)) return a;
+        }
+        return null;
+    }
+
+    public static Account register() {
+        while (true) {
+            try {
+                System.out.println("\n===== Create Account =====");
+
+                System.out.print("Enter name: ");
+                String name = sc.nextLine();
+
+                System.out.print("Enter email: ");
+                String email = sc.nextLine();
+                if (findByEmail(email) != null) {
+                    System.out.println("Email already exists.");
+                    continue;
+                }
+
+                System.out.print("Enter password: ");
+                String password = sc.nextLine();
+
+                System.out.print("Enter address: ");
+                String address = sc.nextLine();
+
+                System.out.print("Enter phone: ");
+                String phone = sc.nextLine();
+                if (findByPhone(phone) != null) {
+                    System.out.println("Phone already exists.");
+                    continue;
+                }
+
+                System.out.print("Enter balance: ");
+                double balance = sc.nextDouble();
+                sc.nextLine();
+
+                if (balance <= 0) {
+                    System.out.println("Balance must be > 0");
+                    continue;
+                }
+
+                Account acc = new Account(
+                        accountIdCounter++,
+                        name,
+                        email,
+                        password,
+                        address,
+                        phone,
+                        balance
+                );
+
+                accounts.add(acc);
+                System.out.println("Account created!");
+                return acc;
+
+            } catch (Exception e) {
+                System.out.println("Invalid input. Try again.");
+                sc.nextLine();
+            }
+        }
+    }
+
+    public static Account login() {
+
+        System.out.println("\n===== Login =====");
+
+        System.out.print("Email: ");
+        String email = sc.nextLine();
+
+        System.out.print("Password: ");
+        String password = sc.nextLine();
+
+        Account acc = findByEmail(email);
+
+        if (acc != null && acc.getPassword().equals(password)) {
+            System.out.println("Login success!");
+            return acc;
+        }
+
+        System.out.println("Invalid credentials.");
+        return null;
+    }
     public static void userMenu(Account user) {
         while (true) {
             user.showInfo();
 
-            System.out.println("\n===== User Menu =====");
-            System.out.println("1. Deposit Money");
-            System.out.println("2. Withdraw Money");
-            System.out.println("3. Transfer Money");
-            System.out.println("4. Top Up");
-            System.out.println("5. Check Balance");
-            System.out.println("6. View Transactions");
-            System.out.println("7. Logout");
-            System.out.print("Choose option: ");
+            System.out.println("\n1.Deposit");
+            System.out.println("2.Withdraw");
+            System.out.println("3.Transfer");
+            System.out.println("4.TopUp");
+            System.out.println("5.Current Balance");
+            System.out.println("6.Transactions");
+            System.out.println("7.PrintToFile");
+            System.out.println("8.Logout");
 
-            int option = sc.nextInt();
+            System.out.print("Choose: ");
+            int op = sc.nextInt();
             sc.nextLine();
 
-            switch (option) {
+            switch (op) {
+
                 case 1:
-                    System.out.print("Enter deposit amount: ");
-                    double depositAmount = sc.nextDouble();
+                    System.out.print("Amount: ");
+                    double dAmt = sc.nextDouble();
                     sc.nextLine();
 
-                    if (depositAmount <= 0) {
-                        System.out.println("Invalid amount.");
-                        break;
-                    }
-
-                    user.deposit(depositAmount, transactionIdCounter++);
-                    System.out.println("Deposit successful.");
+                    user.deposit(dAmt, transactionIdCounter++);
+                    System.out.println("Deposit done");
                     break;
 
                 case 2:
-                    System.out.print("Enter withdraw amount: ");
-                    double withdrawAmount = sc.nextDouble();
+                    System.out.print("Amount: ");
+                    double wAmt = sc.nextDouble();
                     sc.nextLine();
 
-                    if (withdrawAmount <= 0) {
-                        System.out.println("Invalid amount.");
-                        break;
-                    }
-
-                    if (user.withdraw(withdrawAmount, transactionIdCounter++)) {
-                        System.out.println("Withdraw successful.");
+                    if (user.withdraw(wAmt, transactionIdCounter++)) {
+                        System.out.println("Withdraw done");
                     } else {
-                        System.out.println("Insufficient balance.");
+                        System.out.println("Failed");
                     }
                     break;
 
                 case 3:
-                    System.out.print("Enter receiver phone number: ");
-                    String receiverPhone = sc.nextLine();
+                    System.out.print("Receiver phone: ");
+                    String phone = sc.nextLine();
 
-                    Account receiver = findByPhone(receiverPhone);
+                    Account receiver = findByPhone(phone);
 
                     if (receiver == null) {
-                        System.out.println("Receiver not found.");
+                        System.out.println("Receiver not found");
                         break;
                     }
 
-                    if (receiver == user) {
-                        System.out.println("Cannot transfer to yourself.");
-                        break;
-                    }
-
-                    System.out.print("Enter amount: ");
-                    double transferAmount = sc.nextDouble();
+                    System.out.print("Amount: ");
+                    double tAmt = sc.nextDouble();
                     sc.nextLine();
 
-                    if (transferAmount <= 0) {
-                        System.out.println("Invalid amount.");
-                        break;
-                    }
-
-                    System.out.print("Enter password: ");
-                    String confirmPassword = sc.nextLine();
-
-                    if (!user.getPassword().equals(confirmPassword)) {
-                        System.out.println("Incorrect password.");
-                        break;
-                    }
-
-                    if (user.transfer(receiver, transferAmount, transactionIdCounter++)) {
-                        System.out.println("Transfer successful.");
+                    if (user.transfer(receiver, tAmt, transactionIdCounter++)) {
+                        System.out.println("Transfer done");
                     } else {
-                        System.out.println("Insufficient balance.");
+                        System.out.println("Failed");
                     }
-
                     break;
 
                 case 4:
-                    System.out.print("Enter top up amount: ");
-                    double topUpAmount = sc.nextDouble();
+                    System.out.print("TopUp amount: ");
+                    double topAmt = sc.nextDouble();
                     sc.nextLine();
 
-                    if (topUpAmount <= 0) {
-                        System.out.println("Invalid amount.");
-                        break;
-                    }
-
-                    if (user.topUp(topUpAmount, transactionIdCounter++)) {
-                        System.out.println("Top Up successful.");
+                    if (user.topUp(topAmt, transactionIdCounter++)) {
+                        System.out.println("TopUp done");
                     } else {
-                        System.out.println("Insufficient balance.");
+                        System.out.println("Failed");
                     }
-
                     break;
 
                 case 5:
-                    System.out.println("Current Balance: " + user.getBalance());
+                    System.out.println("Balance: " + user.getBalance());
                     break;
 
                 case 6:
@@ -194,65 +186,45 @@ public class BankSystem {
                     break;
 
                 case 7:
-                    System.out.println("Logged out.");
+                    System.out.print("File name: ");
+                    String file = sc.nextLine();
+                    user.printToFile(file);
+                    break;
+
+                case 8:
+                    System.out.println("Logged out");
                     return;
 
                 default:
-                    System.out.println("Invalid option.");
+                    System.out.println("Invalid option");
             }
         }
     }
 
-    public static Account findByEmail(String email) {
-        for (Account account : accounts) {
-            if (account.getEmail().equals(email)) {
-                return account;
-            }
-        }
-        return null;
-    }
-
-    public static Account findByPhone(String phone) {
-        for (Account account : accounts) {
-            if (account.getPhoneNumber().equals(phone)) {
-                return account;
-            }
-        }
-        return null;
-    }
     public static void main(String[] args) {
-
         while (true) {
-            System.out.println("\n===== Welcome To Banking System =====");
-            System.out.println("1. Login");
-            System.out.println("2. Create Account");
-            System.out.println("3. Exit");
-            System.out.print("Choose option: ");
-
-            int choice = sc.nextInt();
+            System.out.println("\n1.Login 2.Register 3.Exit");
+            int c = sc.nextInt();
             sc.nextLine();
-
-            switch (choice) {
+            switch (c) {
                 case 1:
-                    Account loginUser = login();
-                    if (loginUser != null) {
-                        userMenu(loginUser);
+                    Account u1 = login();
+                    if (u1 != null) {
+                        userMenu(u1);
                     }
                     break;
 
                 case 2:
-                    Account newUser = register();
-                    userMenu(newUser);
+                    Account u2 = register();
+                    userMenu(u2);
                     break;
 
                 case 3:
-                    System.out.println("Thank you!");
                     return;
 
                 default:
-                    System.out.println("Invalid option.");
+                    System.out.println("Invalid option");
             }
         }
     }
-
 }

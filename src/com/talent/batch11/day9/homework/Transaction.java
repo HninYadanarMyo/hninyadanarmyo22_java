@@ -5,16 +5,24 @@ import java.time.LocalDateTime;
 public class Transaction {
     private int id;
     private LocalDateTime createdDate;
-    private String transactionType;
+    private TransactionType transactionType;
     private double amount;
     private double previousAmount;
 
-    public Transaction(int id, String transactionType, double amount, double previousAmount) {
+    public Transaction(int id, TransactionType transactionType, double amount, double previousAmount) {
         this.id = id;
         this.createdDate = LocalDateTime.now();
         this.transactionType = transactionType;
         this.amount = amount;
         this.previousAmount = previousAmount;
+    }
+
+    public TransactionType getTransactionType() {
+        return transactionType;
+    }
+
+    public void setTransactionType(TransactionType transactionType) {
+        this.transactionType = transactionType;
     }
 
     public int getId() {
@@ -31,14 +39,6 @@ public class Transaction {
 
     public void setCreatedDate(LocalDateTime createdDate) {
         this.createdDate = createdDate;
-    }
-
-    public String getTransactionType() {
-        return transactionType;
-    }
-
-    public void setTransactionType(String transactionType) {
-        this.transactionType = transactionType;
     }
 
     public double getAmount() {
